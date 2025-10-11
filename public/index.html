@@ -4,38 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>STT → GPT 데모</title>
-  <style>
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto; padding: 24px; }
-    button { padding: 10px 16px; margin-right: 8px; }
-    #status { margin: 12px 0; color: #555; }
-    .box { white-space: pre-wrap; background: #f7f7f7; padding: 12px; border-radius: 8px; }
-    .label { margin-top: 16px; font-weight: 600; }
-
-    /* 🎛 녹음중 애니메이션 (펄스 점) */
-    .rec-indicator {
-      display: inline-flex; align-items: center; gap: 8px; margin-left: 8px;
-      visibility: hidden; /* 기본 숨김 */
-    }
-    .rec-dot {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: #e53935; /* 빨간 점 */
-      animation: pulse 1s infinite ease-in-out;
-    }
-    @keyframes pulse {
-      0% { transform: scale(0.9); opacity: 0.7; }
-      50% { transform: scale(1.25); opacity: 1; }
-      100% { transform: scale(0.9); opacity: 0.7; }
-    }
-    .hidden { visibility: hidden; }
-    .visible { visibility: visible; }
-  </style>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <p>1) <b>녹음 시작</b> → 2) <b>정지</b> → 3) <b>전송</b> (서버에서 STT 후 GPT 분석 결과 표시)</p>
 
-  <div>
+  <div class="toolbar">
     <button id="btnRecord">🎙️ 녹음 시작</button>
-    <span id="recAni" class="rec-indicator">
+    <span id="recAni" class="rec-indicator hidden">
       <span class="rec-dot"></span><span>녹음 중…</span>
     </span>
     <button id="btnSend" disabled>🚀 전송</button>
@@ -52,196 +28,23 @@
   <div class="label">장면 프롬프트</div>
   <div id="sceneText" class="box">—</div>
 
-  <div class="label">사람형 대답</div>
+  <div class="label">사람형 대답 (실제 UI에 보여지는 내용)</div>
   <div id="gptText" class="box">—</div>
 
+  <hr />
+  <h3>누적 데이터</h3>
+  <ul id="resultList" class="result-list"></ul>
+
+  <!-- 환경 설정(서버 주소/엔드포인트) → 전역 상수 -->
   <script>
-    // ✅ 서버 주소 (server.js가 3000이라면 여기를 3000으로)
-    const SERVER_URL = 'http://localhost:3000'; // 예: '', 'http://localhost:3000', 'http://192.168.0.xx:3000'
-    const ENDPOINT = '/stt-and-chat';
-
-    let mediaRecorder = null;
-    let chunks = [];
-    let isRecording = false;
-    let lastBlob = null; // ⬅️ 정지 후 전송에 사용할 오디오 Blob 저장
-
-    const $ = (id) => document.getElementById(id);
-    const btnRecord = $('btnRecord');
-    const btnSend   = $('btnSend');
-    const recAni    = $('recAni');
-    const statusEl  = $('status');
-    const userText  = $('userText');
-    const kwText    = $('kwText');
-    const sceneText = $('sceneText');
-    const gptText   = $('gptText');
-
-    function setStatus(msg) {
-      statusEl.textContent = msg;
-      console.log('[status]', msg);
-    }
-
-    function setRecAnimation(on) {
-      recAni.classList.toggle('visible', on);
-      recAni.classList.toggle('hidden', !on);
-    }
-
-    async function getSupportedMimeType() {
-      const candidates = [
-        'audio/webm;codecs=opus',
-        'audio/webm',
-        'audio/ogg;codecs=opus',
-        'audio/ogg'
-      ];
-      for (const type of candidates) {
-        if (window.MediaRecorder?.isTypeSupported?.(type)) return type;
-      }
-      return '';
-    }
-
-    async function startRecording() {
-      if (isRecording) return;
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setStatus('이 브라우저는 마이크 권한을 지원하지 않습니다.');
-        return;
-      }
-      try {
-        chunks = [];
-        lastBlob = null; // 새 녹음 시작 시 초기화
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mimeType = await getSupportedMimeType();
-        mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) chunks.push(e.data);
-        };
-
-        mediaRecorder.onstart = () => {
-          isRecording = true;
-          btnRecord.textContent = '⏹️ 정지';
-          btnSend.disabled = true;              // 녹음 중에는 전송 비활성화
-          setRecAnimation(true);                // 🔴 애니메이션 ON
-          setStatus(`녹음 중… 말하세요. (${mediaRecorder.mimeType || 'default codec'})`);
-
-          // 이전 결과 초기화
-          userText.textContent  = '—';
-          kwText.textContent    = '—';
-          sceneText.textContent = '—';
-          gptText.textContent   = '—';
-        };
-
-        mediaRecorder.onerror = (e) => {
-          console.error('MediaRecorder error:', e);
-          setStatus('녹음 중 오류가 발생했습니다.');
-        };
-
-        mediaRecorder.onstop = () => {
-          isRecording = false;
-          btnRecord.textContent = '🎙️ 녹음 시작';
-          setRecAnimation(false);               // 🔴 애니메이션 OFF
-
-          if (!chunks.length) {
-            setStatus('녹음 데이터가 비어 있습니다. 다시 시도해주세요.');
-            btnSend.disabled = true;
-            return;
-          }
-          // ✅ 전송은 아직 하지 않고, Blob만 저장
-          lastBlob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-          chunks = [];
-          setStatus('정지됨. 전송 버튼을 눌러 서버로 보낼 수 있습니다.');
-          btnSend.disabled = false;            // ⬅️ 이제 전송 가능
-          
-          // 마이크 리소스 해제
-          try { mediaRecorder.stream.getTracks().forEach(t => t.stop()); } catch {}
-          mediaRecorder = null;
-        };
-
-        mediaRecorder.start();
-      } catch (err) {
-        console.error(err);
-        setStatus(err.name === 'NotAllowedError'
-          ? '마이크 권한이 거부되었습니다. 브라우저 설정에서 허용해주세요.'
-          : '마이크 시작 실패: ' + err.message);
-      }
-    }
-
-    function stopRecording() {
-      if (!mediaRecorder || !isRecording) return;
-      try {
-        mediaRecorder.stop();
-        setStatus('정지 중…');
-      } catch (e) {
-        console.error(e);
-        setStatus('정지에 실패했습니다: ' + e.message);
-      }
-    }
-
-    async function sendToServer() {
-      if (!lastBlob) {
-        setStatus('전송할 오디오가 없습니다. 먼저 녹음 후 정지하세요.');
-        return;
-      }
-      try {
-        btnSend.disabled = true;
-        setStatus('서버로 전송 중… (STT → GPT)');
-
-        const form = new FormData();
-        form.append('audio', lastBlob, 'speech.webm');
-
-        const res = await fetch(`${SERVER_URL}${ENDPOINT}`, {
-          method: 'POST',
-          body: form
-        });
-
-        if (!res.ok) {
-          const text = await res.text().catch(()=> '');
-          throw new Error(`서버 오류: ${res.status} ${text}`);
-        }
-
-        const data = await res.json();
-        // 기대 응답: { transcript, keywords, scenePrompt, reply }
-        userText.textContent = data.transcript || '(빈 텍스트)';
-
-        const kws = Array.isArray(data.keywords)
-          ? data.keywords
-          : (data.keywords || '')
-              .split(',')
-              .map(s => s.trim())
-              .filter(Boolean);
-
-        kwText.textContent    = kws.length ? '• ' + kws.join('\n• ') : '(없음)';
-        sceneText.textContent = data.scenePrompt || '(없음)';
-        gptText.textContent   = data.reply || '(응답 없음)';
-
-        setStatus('완료 ✅');
-      } catch (err) {
-        console.error(err);
-        setStatus('실패 ❌ ' + err.message);
-      } finally {
-        // 필요 시 재전송 허용: lastBlob 유지
-        btnSend.disabled = !lastBlob; 
-      }
-    }
-
-    // 🎛 단일 버튼 토글: 녹음 시작 ↔ 정지
-    btnRecord.addEventListener('click', () => {
-      if (!isRecording) startRecording();
-      else stopRecording();
-    });
-
-    // 🚀 전송 (녹음 종료 후 별도)
-    btnSend.addEventListener('click', sendToServer);
-
-    // ⌨️ 단축키: Cmd/Ctrl+R = 녹음 토글, Cmd/Ctrl+Enter = 전송
-    window.addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'r') {
-        e.preventDefault();
-        btnRecord.click();
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-        e.preventDefault();
-        if (!btnSend.disabled) btnSend.click();
-      }
-    });
+    window.APP_CONFIG = {
+      SERVER_URL: 'http://localhost:3000',  // server.js 포트와 일치
+      ENDPOINT: '/stt-and-chat',
+      WS_PATH: '/ws'
+    };
   </script>
+
+  <script src="./app.js"></script>
+  <script src="./ws.js"></script>
 </body>
 </html>
