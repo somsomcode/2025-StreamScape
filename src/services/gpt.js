@@ -6,18 +6,18 @@ import { CHAT_MODEL } from '../config.js';
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 const systemPrompt = `You are a helpful assistant that returns ONLY JSON (no prose, no markdown).
-Given a Korean user input (transcript), respond in Korean with this exact schema:
+Given a user input (transcript), respond with this exact schema:
 {
-  "keywords": string[],    // 전송된 문장에서 키워드만 추출(원문에 있는 단어만, 2~8개 권장)
-  "scenePrompt": string,   // 실시간 이미지/장면 생성용 프롬프트(카메라/구도/조명/색감 등; 1~2문단)
-  "reply": string          // 친근하고 자연스러운 사람형 답변(1문단)
+  "keywords": string[],    // Extract only keywords from the input sentence (2-8 recommended, in the original language)
+  "scenePrompt": string,   // Prompt for real-time image/scene generation (camera, composition, lighting, color, etc.; 1-2 paragraphs, in English)
+  "reply": string          // Friendly and natural human-like reply (1 paragraph, in the original language)
 }
 Return ONLY valid JSON.`;
 
 export async function gptAnalyze(transcript) {
   const safe = (transcript || '(빈 텍스트)').replace(/"/g, '\\"');
 
-  // 제약에서 "존댓말" 제거, 욕설/비방/성적/정치적 내용 금지 추가
+  // English prompt for GPT
   const userMsg = `transcript: "${safe}"
 맥락: "실시간 장면 생성"
 목표: "scenePrompt는 1~2문단, reply는 1문단"
