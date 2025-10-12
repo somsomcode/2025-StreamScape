@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>STT → GPT 데모</title>
+  <title>StreamScape</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -14,7 +14,31 @@
     <span id="recAni" class="rec-indicator hidden">
       <span class="rec-dot"></span><span>녹음 중…</span>
     </span>
-    <button id="btnSend" disabled>🚀 전송</button>
+    <button id="btnSend" disabled> 사용자 발화 전송</button>
+    <button id="btnOsc" class="btn">OSC 테스트 전송</button>
+    <button id="btnOscGpt">GPT 프롬프트 OSC 전송</button>
+  </div>
+
+  <!-- OSC 사용자 입력창 추가 -->
+  <div class="osc-input-group">
+    <input id="oscAddress" type="text" placeholder="OSC 주소 (예: /custom/address)" style="width:200px;" />
+    <input id="oscArgs" type="text" placeholder="OSC 인자 (쉼표로 구분)" style="width:220px;" />
+    <input id="oscPort" type="number" placeholder="포트번호 (예: 9000)" style="width:100px;" min="1" max="65535" />
+    <button id="btnOscSend" style="padding:2px 10px; font-size:13px;">사용자 입력 OSC 전송</button>
+  </div>
+  <!-- 추가 OSC 입력창 1 -->
+  <div class="osc-input-group">
+    <input id="oscAddress2" type="text" placeholder="OSC 주소2 (예: /custom/address2)" style="width:200px;" />
+    <input id="oscArgs2" type="text" placeholder="OSC 인자2 (쉼표로 구분)" style="width:220px;" />
+    <input id="oscPort2" type="number" placeholder="포트번호2 (예: 9000)" style="width:100px;" min="1" max="65535" />
+    <button id="btnOscSend2" style="padding:2px 10px; font-size:13px;">사용자 입력 OSC 전송2</button>
+  </div>
+  <!-- 추가 OSC 입력창 2 -->
+  <div class="osc-input-group">
+    <input id="oscAddress3" type="text" placeholder="OSC 주소3 (예: /custom/address3)" style="width:200px;" />
+    <input id="oscArgs3" type="text" placeholder="OSC 인자3 (쉼표로 구분)" style="width:220px;" />
+    <input id="oscPort3" type="number" placeholder="포트번호3 (예: 9000)" style="width:100px;" min="1" max="65535" />
+    <button id="btnOscSend3" style="padding:2px 10px; font-size:13px;">사용자 입력 OSC 전송3</button>
   </div>
 
   <div id="status">대기 중…</div>
@@ -38,7 +62,7 @@
   <!-- 환경 설정(서버 주소/엔드포인트) → 전역 상수 -->
   <script>
     window.APP_CONFIG = {
-      SERVER_URL: 'http://localhost:3000',  // server.js 포트와 일치
+      SERVER_URL: 'https://unadored-nonfloatingly-houston.ngrok-free.dev', // 반드시 https
       ENDPOINT: '/stt-and-chat',
       WS_PATH: '/ws'
     };

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>WebSocket 테스트</title>
+</head>
+<body>
+  <h2>WebSocket 연결 테스트</h2>
+  <script>
+    // ngrok에서 발급받은 주소로 WSS 연결
+    const ws = new WebSocket('wss://unadored-nonfloatingly-houston.ngrok-free.dev/ws');
+    ws.onopen = () => {
+      console.log('WebSocket 연결 성공!');
+    };
+    ws.onmessage = (event) => {
+      console.log('서버 메시지:', event.data);
+    };
+    ws.onerror = (err) => {
+      console.error('WebSocket 오류:', err);
+    };
+    ws.onclose = () => {
+      console.log('WebSocket 연결 종료');
+    };
+  </script>
+</body>
+</html>
