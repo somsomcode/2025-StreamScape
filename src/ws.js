@@ -1,7 +1,7 @@
 import { WebSocketServer } from 'ws';
 
 // 🔧 ping/heartbeat on/off 제어
-const ENABLE_PING = process.env.WS_ENABLE_PING !== '1'; // 기본값: 켜짐 (환경변수 WS_ENABLE_PING=0 으로 끌 수 있음)
+const ENABLE_PING = false; // 기본값: 꺼짐 (환경변수로 켤 수 있음)
 const PING_INTERVAL_MS = Number(process.env.PING_INTERVAL_MS || 10000);
 const VERBOSE = process.env.WS_VERBOSE === '1';
 
