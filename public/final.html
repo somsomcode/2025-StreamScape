@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>사람형 대답</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f7f7f7;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      justify-content: center;
+      align-items: center;
+    }
+    .answer {
+      font-size: 2rem;
+      color: #222;
+      margin-top: 20vh;
+      margin-bottom: 40px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .restart-btn {
+      font-size: 1.3rem;
+      padding: 16px 48px;
+      border-radius: 12px;
+      background: #0078d4;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      margin-bottom: 40px;
+    }
+    .restart-btn:active {
+      background: #005fa3;
+    }
+  </style>
+</head>
+<body>
+  <div class="answer">
+    <!-- admin에 있는 "사람형 대답" 예시 문장 -->
+    <span>네, 알겠습니다. 바로 처리하겠습니다!</span>
+  </div>
+  <button class="restart-btn" onclick="window.location.href='ipad.html'">재시작</button>
+</body>
+</html>

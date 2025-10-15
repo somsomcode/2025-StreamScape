@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Stream Scape 작품 시작</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    .bg-video {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .center-title {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      font-size: 3rem;
+      font-weight: bold;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.5);
+      z-index: 1;
+      text-align: center;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+  <!-- 배경 영상 (video.mp4는 public 폴더에 위치) -->
+  <video class="bg-video" src="video/load.mp4" autoplay loop muted playsinline></video>
+  <div class="center-title">
+    Stream Scape 작품 관람 설명<br>
+    <button id="btnStart" style="
+      margin-top:40px;
+      font-size:2rem;
+      padding:18px 48px;
+      border-radius:12px;
+      background:#0078d4;
+      color:#fff;
+      border:none;
+      font-weight:bold;
+      cursor:pointer;
+      box-shadow:0 2px 8px rgba(0,0,0,0.15);
+    ">작품관람시작</button>
+  </div>
+  <script>
+    document.getElementById('btnStart').onclick = function() {
+      window.location.href = 'record.html';
+    };
+  </script>
+</body>
+</html>

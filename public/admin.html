@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>StreamScape</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <p>1) <b>녹음 시작</b> → 2) <b>정지</b> → 3) <b>전송</b> (서버에서 STT 후 GPT 분석 결과 표시)</p>
+
+  <div class="toolbar">
+    <button id="btnRecord">🎙️ 녹음 시작</button>
+    <span id="recAni" class="rec-indicator hidden">
+      <span class="rec-dot"></span><span>녹음 중…</span>
+    </span>
+    <button id="btnStop">정지</button>
+    <button id="btnSend"> 사용자 발화 전송</button>
+    <button id="btnOsc" class="btn">OSC 테스트 전송</button>
+    <button id="btnOscGpt">GPT 프롬프트 OSC 전송</button>
+  </div>
+
+  <!-- OSC 사용자 입력창 (1개만 남김) -->
+  <div class="osc-input-group">
+    <input id="oscAddress" type="text" placeholder="OSC 주소 (예: /custom/address)" style="width:200px;" />
+    <input id="oscArgs" type="text" placeholder="OSC 인자 (쉼표로 구분)" style="width:220px;" />
+    <input id="oscPort" type="number" placeholder="포트번호 (예: 9000)" style="width:100px;" min="1" max="65535" />
+    <button id="btnOscSend" style="padding:2px 10px; font-size:13px;">사용자 입력 OSC 전송</button>
+  </div>
+
+  <div class="osc-port-group" style="margin:10px 0;">
+    <label for="oscPort">OSC 테스트 포트:</label>
+    <input id="oscPort" type="number" placeholder="포트번호 (예: 9000)" style="width:100px;" min="1" max="65535" />
+    <label for="oscPort2" style="margin-left:20px;">GPT 프롬프트 OSC 포트:</label>
+    <input id="oscPort2" type="number" placeholder="포트번호2 (예: 9001)" style="width:100px;" min="1" max="65535" />
+    <label for="oscPort3" style="margin-left:20px;">OSC 전송3 포트:</label>
+    <input id="oscPort3" type="number" placeholder="포트번호3 (예: 9003)" style="width:100px;" min="1" max="65535" />
+  </div>
+
+  <div id="status">대기 중…</div>
+
+  <div class="label">사용자(STT 결과)</div>
+  <div id="userText" class="box">—</div>
+
+  <div class="label">키워드 분석</div>
+  <div id="kwText" class="box">—</div>
+
+  <div class="label">장면 프롬프트</div>
+  <div id="sceneText" class="box">—</div>
+
+  <div class="label">사람형 대답 (실제 UI에 보여지는 내용)</div>
+  <div id="gptText" class="box">—</div>
+
+  <hr />
+  <h3>누적 데이터</h3>
+  <ul id="resultList" class="result-list"></ul>
+
+  <!-- 환경 설정(서버 주소/엔드포인트) → 전역 상수 -->
+  <script>
+    window.APP_CONFIG = {
+      SERVER_URL: 'https://unadored-nonfloatingly-houston.ngrok-free.dev', // 반드시 https
+      ENDPOINT: '/stt-and-chat',
+      WS_PATH: '/ws'
+    };
+  </script>
+
+  <script type="module" src="./app.js"></script>
+  <script src="./ws.js"></script>
+</body>
+</html>

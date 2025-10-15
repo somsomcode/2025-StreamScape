@@ -1,11 +1,13 @@
 // HTTP + Express + WS 부트스트랩
 
+import fs from 'fs';
 import 'dotenv/config.js';
 import http from 'http';
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { transcribeWithFallback } from './services/stt.js';
 
 import { PORT, STATIC_DIR /*, HOST*/ } from './config.js';
 import { setupWebSocket } from './ws.js';
@@ -48,6 +50,34 @@ app.get('/results', (_req, res) => res.json(getResults()));
 //  업스트림 라우터 (필요 시 내부에서 404 catch-all 두지 마세요)
 // ───────────────────────────────────────
 app.use('/', sttAndChatRouter);
+
+// STT만 처리하는 엔드포인트 추가 (예: /stt-only)
+app.post('/stt-only', async (req, res) => {
+  try {
+    // 오디오 파일 받기 (멀티파트/form-data)
+    if (!req.headers['content-type']?.includes('multipart/form-data')) {
+      return res.status(400).json({ ok: false, error: 'multipart/form-data로 전송해야 합니다.' });
+    }
+    // multer 등으로 파일 파싱 필요 (간단 예시)
+    const multer = (await import('multer')).default;
+    const upload = multer().single('audio');
+    upload(req, res, async function(err) {
+      if (err || !req.file) {
+        return res.status(400).json({ ok: false, error: '오디오 파일을 받지 못했습니다.' });
+      }
+      // 파일을 임시 경로에 저장
+      const tmpPath = `/tmp/stt_${Date.now()}.webm`;
+      await fs.promises.writeFile(tmpPath, req.file.buffer);
+      // OpenAI STT 처리
+      const sttResult = await transcribeWithFallback(tmpPath);
+      // 임시 파일 삭제
+      fs.promises.unlink(tmpPath).catch(() => {});
+      return res.json({ ok: true, transcript: sttResult.text });
+    });
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: e.message });
+  }
+});
 
 // ───────────────────────────────────────
 //  ✅ OSC 설정/엔드포인트

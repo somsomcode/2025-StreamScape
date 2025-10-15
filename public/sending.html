@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>전송중...</title>
+  <link rel="stylesheet" href="./style.css" />
+  <style>
+    .center { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 70vh; }
+    .scene-box { background: #f0f4fa; border-radius: 8px; padding: 18px 20px; font-size: 1.25rem; color: #0078d4; margin-bottom: 32px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.03);}
+  </style>
+</head>
+<body>
+  <div class="center">
+    <div class="scene-box" id="scenePromptBox">장면 프롬프트가 여기에 표시됩니다</div>
+    <div style="font-size:2rem; color:#0078d4; margin-bottom:30px;">전송 중...</div>
+    <div>
+      <svg width="48" height="48" viewBox="0 0 32 32" style="vertical-align:middle;">
+        <circle cx="16" cy="16" r="14" stroke="#0078d4" stroke-width="4" fill="none" stroke-dasharray="80" stroke-dashoffset="60">
+          <animateTransform attributeName="transform" type="rotate" from="0 16 16" to="360 16 16" dur="1s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+    </div>
+  </div>
+  <script type="module">
+    // 장면 프롬프트 표시
+    document.getElementById('scenePromptBox').textContent = localStorage.getItem('scenePrompt') || '장면 프롬프트 없음';
+
+    // OSC 값 자동 전송 (포트 9000)
+    import { sendOsc } from './app.js';
+    const scenePrompt = localStorage.getItem('scenePrompt') || '';
+    sendOsc('https://unadored-nonfloatingly-houston.ngrok-free.dev', '/gpt/prompt', [scenePrompt], 9000)
+      .then(result => console.log('OSC 전송 결과:', result))
+      .catch(e => console.error('OSC 전송 오류:', e));
+
+    // 5초 후 결과 페이지로 이동
+    setTimeout(() => {
+      window.location.href = 'result.html';
+    }, 5000);
+  </script>
+</body>
+</html>

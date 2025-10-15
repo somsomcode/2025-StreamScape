@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>GPT 사람형 대답</title>
+  <link rel="stylesheet" href="./style.css" />
+  <style>
+    body { background: #f7f7f7; margin: 0; }
+    .center { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 80vh; }
+    .gpt-big { font-size: 2.1rem; font-weight: 700; color: #0078d4; text-align: center; margin-bottom: 40px; margin-top: 40px; }
+    .btn { font-size: 1.15rem; padding: 14px 32px; border-radius: 10px; background: #0078d4; color: #fff; border: none; cursor: pointer; font-weight: 500; }
+    .btn:active, .btn:focus { background: #005fa3; outline: none; }
+  </style>
+</head>
+<body>
+  <div class="center">
+    <div id="gptBigText" class="gpt-big">—</div>
+    <button id="btnRestart" class="btn" style="margin-top:40px;">재시작</button>
+    <button id="btnHome" class="btn" style="margin-top:16px; background:#fff; color:#0078d4; border:2px solid #0078d4;">홈</button>
+  </div>
+  <script>
+    // localStorage에서 gptReply를 받아서 표시
+    document.getElementById('gptBigText').textContent = localStorage.getItem('gptReply') || '다시 시작하시겠어요?';
+    document.getElementById('btnRestart').onclick = function() {
+      window.location.href = 'record.html';
+    };
+    document.getElementById('btnHome').onclick = function() {
+      window.location.href = 'ipad.html';
+    };
+  </script>
+</body>
+</html>

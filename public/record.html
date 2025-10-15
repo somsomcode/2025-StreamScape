@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>음성 인터랙션 - 녹음</title>
+  <link rel="stylesheet" href="./style.css" />
+  <style>
+    .liquid-btn {
+      position: relative;
+      display: inline-block;
+      padding: 16px 48px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #fff;
+      background: linear-gradient(135deg, rgba(0,180,255,0.7) 0%, rgba(0,90,255,0.6) 100%);
+      border: none;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(0,180,255,0.18), 0 1.5px 8px rgba(0,90,255,0.12);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+      cursor: pointer;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .liquid-btn::before {
+      content: '';
+      position: absolute;
+      top: -40%;
+      left: -40%;
+      width: 180%;
+      height: 180%;
+      background: radial-gradient(circle, rgba(255,255,255,0.25) 0%, transparent 70%);
+      opacity: 0.7;
+      pointer-events: none;
+      animation: liquid-move 2.5s infinite linear;
+    }
+    @keyframes liquid-move {
+      0% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(10px,10px) scale(1.05); }
+      100% { transform: translate(0,0) scale(1); }
+    }
+    .liquid-btn:active {
+      background: linear-gradient(135deg, rgba(0,180,255,0.9) 0%, rgba(0,90,255,0.8) 100%);
+      box-shadow: 0 2px 12px rgba(0,180,255,0.28);
+    }
+    .recording-anim {
+      box-shadow: 0 0 0 0 rgba(0,180,255,0.5), 0 4px 24px rgba(0,180,255,0.18);
+      animation: recordingPulse 1.2s infinite;
+    }
+    @keyframes recordingPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(0,180,255,0.5), 0 4px 24px rgba(0,180,255,0.18);}
+      70%  { box-shadow: 0 0 0 24px rgba(0,180,255,0); }
+      100% { box-shadow: 0 0 0 0 rgba(0,180,255,0.5), 0 4px 24px rgba(0,180,255,0.18);}
+    }
+    .circle-btn {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00b4ff 60%, #005aff 100%);
+      color: #fff;
+      font-size: 1.25rem;
+      font-weight: bold;
+      border: none;
+      box-shadow: 0 4px 24px rgba(0,180,255,0.18), 0 1.5px 8px rgba(0,90,255,0.12);
+      cursor: pointer;
+      transition: box-shadow 0.3s, background 0.3s;
+      margin: 0 24px;
+      outline: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .circle-btn:active {
+      background: linear-gradient(135deg, #00b4ff 80%, #005aff 100%);
+    }
+    .recording-anim {
+      box-shadow: 0 0 0 0 rgba(0,180,255,0.5), 0 4px 24px rgba(0,180,255,0.18);
+      animation: recordingPulse 1.2s infinite;
+    }
+    @keyframes recordingPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(0,180,255,0.5), 0 4px 24px rgba(0,180,255,0.18);}
+      70%  { box-shadow: 0 0 0 32px rgba(0,180,255,0); }
+      100% { box-shadow: 0 0 0 0 rgba(0,180,255,0.5), 0 4px 24px rgba(0,180,255,0.18);}
+    }
+  </style>
+</head>
+<body>
+  <div class="title" style="text-align:center; margin-top:32px; font-size:2rem; font-weight:bold;">
+    안내 문구
+  </div>
+  
+  <!-- STT 결과 안내 및 창 -->
+  <div style="text-align:center; margin-top:32px;">
+    <div id="userText" class="box" style="display:inline-block; min-width:220px;">이곳에 사용자의 입력이 나타납니다. </div>
+    <div id="sttLoading" style="text-align:center; color:#0078d4; font-size:1.1rem; margin-top:10px; display:none;">
+      음성 분석중...
+    </div>
+  </div>
+
+  <!-- 녹음/정지/전송 버튼을 가운데 가로로 배치 -->
+  <div class="center-btn" style="margin-top:48px; text-align:center;">
+    <button id="btnRecord" class="circle-btn">시작</button>
+    <button id="btnStop" class="circle-btn" style="display:none;">정지</button>
+    <button id="btnSend" class="circle-btn">전송</button>
+  </div>
+
+  <script>
+    window.APP_CONFIG = {
+      SERVER_URL: 'https://unadored-nonfloatingly-houston.ngrok-free.dev',
+      ENDPOINT: '/stt-and-chat',
+      WS_PATH: '/ws'
+    };
+  </script>
+  <script type="module" src="./app.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function() {
+      const btnRecord = document.getElementById('btnRecord');
+      const btnStop = document.getElementById('btnStop');
+      const btnSend = document.getElementById('btnSend');
+      const userText = document.getElementById('userText');
+
+      btnRecord.addEventListener('click', function() {
+        btnRecord.style.display = 'none';
+        btnStop.style.display = 'inline-flex';
+        btnStop.classList.add('recording-anim');
+      });
+
+      btnStop.addEventListener('click', function() {
+        btnStop.classList.remove('recording-anim');
+        btnStop.style.display = 'none';
+        btnRecord.style.display = 'inline-flex';
+      });
+
+      btnSend.addEventListener('click', function() {
+        btnSend.disabled = true;
+        btnSend.textContent = '전송중...';
+        userText.textContent = '사용자의 음성에서 장면을 구성하고 있습니다';
+      });
+    });
+
+    // 서버에서 값이 오면 페이지 이동
+    window.addEventListener('send-finish', function(e) {
+      localStorage.setItem('gptReply', e.detail.reply || '');
+      localStorage.setItem('scenePrompt', e.detail.scenePrompt || '');
+      window.location.href = 'sending.html';
+    });
+
+    window.addEventListener('stt-loading', function() {
+      document.getElementById('sttLoading').style.display = 'block';
+      document.getElementById('userText').textContent = '—';
+    });
+
+    window.addEventListener('transcript', function(e) {
+      document.getElementById('sttLoading').style.display = 'none';
+      document.getElementById('userText').textContent = e.detail || '(빈 텍스트)';
+    });
+  </script>
+</body>
+</html>

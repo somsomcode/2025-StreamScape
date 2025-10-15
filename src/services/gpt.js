@@ -10,7 +10,7 @@ Given a Korean user input (transcript), respond in Korean with this exact schema
 {
   "keywords": string[],    // 전송된 문장에서 키워드만 추출(원문에 있는 단어만, 2~8개 권장)
   "scenePrompt": string,   // 실시간 이미지/장면 생성용 프롬프트(카메라/구도/조명/색감 등; 1~2문단)
-  "reply": string          // 친근하고 자연스러운 사람형 답변(1문단)
+  "reply": string          // 차분한 예술가 사람형 답변(1문단)
 }
 Return ONLY valid JSON.`;
 
@@ -20,8 +20,8 @@ export async function gptAnalyze(transcript) {
   // 제약에서 "존댓말" 제거, 욕설/비방/성적/정치적 내용 금지 추가
   const userMsg = `transcript: "${safe}"
 맥락: "실시간 장면 생성"
-목표: "scenePrompt는 1~2문단, reply는 1문단"
-제약: "욕설·비방·성적·정치적 내용 금지"`;
+목표: "scenePrompt는 1~2문단 영어로 결과, reply는 1문단"
+제약: "reply는 차분하고 예술가적인 순수한 어린아이 스타일로 짧은 질문, 욕설·비방·성적·정치적 내용 금지"`;
 
   let attempt = 0;
   let parsed = {};
