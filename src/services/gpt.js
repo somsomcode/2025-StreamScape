@@ -21,7 +21,7 @@ export async function gptAnalyze(transcript) {
   const userMsg = `transcript: "${safe}"
 맥락: "실시간 장면 생성"
 목표: "scenePrompt는 1~2문단 영어로 결과, reply는 1문단"
-제약: "reply는 차분하고 예술가적인 순수한 어린아이 스타일로 짧은 질문, 욕설·비방·성적·정치적 내용 금지"`;
+제약: "reply는 차분하고 예술가적인 순수한 어린아이 스타일로 답변, 욕설·비방·성적·정치적 내용 금지"`;
 
   let attempt = 0;
   let parsed = {};

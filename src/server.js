@@ -26,7 +26,7 @@ const app = express();
 //  공통 미들웨어
 // ───────────────────────────────────────
 app.use(cors({
-  origin: true,
+  origin: '*', // 모든 도메인 허용 (보안상 필요한 도메인만 허용하는 것이 더 안전)
   methods: ['GET','POST','OPTIONS'],
   allowedHeaders: ['Content-Type','Authorization'],
   credentials: true
@@ -83,7 +83,7 @@ app.post('/stt-only', async (req, res) => {
 //  ✅ OSC 설정/엔드포인트
 // ───────────────────────────────────────
 // ✅ OSC 포트 분리: 기본(9000), GPT 프롬프트용(9001)
-const OSC_HOST = process.env.OSC_HOST || '127.0.0.1';
+const OSC_HOST = 'https://streamscape2.ngrok.app';
 const OSC_PORT = Number(process.env.OSC_PORT || 9000);
 const OSC_GPT_PORT = Number(process.env.OSC_GPT_PORT || 9001);
 
